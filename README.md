@@ -5,7 +5,7 @@ It is an unofficial fan project and is not made or endorsed by the institute.
 
 **Play it: https://nitr-campus-ride.vercel.app**
 
-![A rider on a four-wheeled scooter beside the flag garden](share.jpg)
+![The main gate in evening light](main-gate.jpg)
 
 ## Play on your own computer
 
