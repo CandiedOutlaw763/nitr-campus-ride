@@ -71,7 +71,15 @@ for (const [id, file] of Object.entries(PEOPLE)) {
     const k = Math.round(fade * fps); for (let i = 0; i < k; i++) { pose(f, t0 - (k - i) / fps); const b = grab(), u = (i + 1) / k, c = a[n - k + i]; c.forEach((x, j) => { x[0].slerp(b[j][0], u); x[1].lerp(b[j][1], u); }); }
     return a;
   };
-  put('walk', seg(`${g}_walk_neutral_01`, 0, 1.2, 30, 0), 30); put('run', seg('m_run_neutral_01', 0, .7333, 30, 0), 30);
+  // Walking and running clips travel forward. Take that travel out so the body stays over the player's own
+  // position, and keep its length so the game can match steps to ground covered.
+  const stay = (name, f, dur) => {
+    const a = seg(f, 0, dur, 30, 0), n = a.length, at = t => { pose(f, t); return wp(B.Bip01_Pelvis).multiplyScalar(.01); }, p = Array.from({ length: n }, (_, i) => at(i / 30));
+    const go = p[n - 1].clone().sub(p[0]).multiplyScalar(n / (n - 1)), mid = V(0, 0, 0); p.forEach((q, i) => mid.addScaledVector(q, 1 / n).addScaledVector(go, -i / n / n));
+    a.forEach((fr, i) => fr.forEach(b => { b[1].x -= mid.x + go.x * i / n; b[1].z -= mid.z + go.z * i / n; }));
+    put(name, a, 30); clips[name].push(+Math.hypot(go.x, go.z).toFixed(3));
+  };
+  stay('walk', `${g}_walk_neutral_01`, 1.2); stay('run', 'm_run_neutral_01', .7333);
   put('idle', seg(`${g}_idle_neutral_01`, 1, 5, 24, .8), 24); put('talk', seg(`${g}_gestic_talk_neutral_01`, 3, 7, 24, .8), 24);
   put('phone', seg(`${g}_cell_phone_textmessage`, 8, 4, 20, .8), 20); put('sit', seg(`${g}_sit_chair_idle_neutral_01`, 3, 4, 15, .8), 15);
   // riding: x right hand side negative, y up, z forward, centimetres

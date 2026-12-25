@@ -7,7 +7,7 @@ const BODY = `vec3 p0=position*.0001,op=vec3(0.),on=vec3(0.);bone(aB.x,aW.x,p0,n
 export async function loadPeople(scene, q, tick) {
   const all = {};
   await Promise.all(IDS.map(async id => {
-    const [b, img] = await Promise.all([fetch(`people/${id}.bin`).then(r => r.arrayBuffer()), image(`people/${id}.webp`)]); tick();
+    const [b, img] = await Promise.all([fetch(`people/${id}.bin?v=2`).then(r => r.arrayBuffer()), image(`people/${id}.webp`)]); tick();
     const hl = new DataView(b).getUint32(0, true), m = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))), o = 4 + hl;
     const an = Float32Array.from(new Int16Array(b, o + m.anim, m.frames * m.n * 8), (v, i) => i % 8 < 4 ? v / 32767 : v / 8000), tN = new T.DataTexture(an, m.n * 2, m.frames, T.RGBAFormat, T.FloatType); tN.needsUpdate = true;
     const map = texture(img, { aniso: 2 }), uni = { tN: { value: tN }, tP: { value: map } };
@@ -18,7 +18,8 @@ export async function loadPeople(scene, q, tick) {
       const me = new T.Mesh(g, mat); me.frustumCulled = false; me.castShadow = q.shadow > 0; me.receiveShadow = k === 0; me.customDepthMaterial = dep; me.visible = false; scene.add(me); return { me, g, cap, n: 0 }; });
     all[id] = { m, lods };
   }));
-  return { ids: IDS, begin() { for (const c of Object.values(all)) for (const l of c.lods) l.n = 0; },
+  return { ids: IDS, stride: (id, clip) => all[id].m.clips[clip][3] ?? 1.3, // metres covered by one loop
+    begin() { for (const c of Object.values(all)) for (const l of c.lods) l.n = 0; },
     draw(id, lod, x, y, z, qx, qy, qz, qw, clip, t) { const c = all[id], l = c.lods[lod]; if (l.n >= l.cap) return; const i = l.n++, [s, n, f] = c.m.clips[clip] ?? c.m.clips.idle, a = l.g.attributes; a.iP.array.set([x, y, z], i * 3); a.iQ.array.set([qx, qy, qz, qw], i * 4); a.iF.array[i] = s + ((Math.floor(t * f) % n) + n) % n; },
     end() { for (const c of Object.values(all)) for (const l of c.lods) { l.g.instanceCount = l.n; l.me.visible = l.n > 0; if (l.n) for (const n of ['iP', 'iQ', 'iF']) l.g.attributes[n].needsUpdate = true; } } };
 }
