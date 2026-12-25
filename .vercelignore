@@ -1,0 +1,5 @@
+.claude
+tools
+serve.py
+*.bat
+README.md

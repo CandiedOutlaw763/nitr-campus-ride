@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>NIT Rourkela in 3D</title>
+<meta name="description" content="Walk and ride around a 3D model of the NIT Rourkela campus in your browser, on a laptop or a phone.">
+<link rel="canonical" href="https://nitr-campus-ride.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NIT Rourkela in 3D">
+<meta property="og:description" content="Walk or ride around the campus in your browser. Unofficial fan project.">
+<meta property="og:url" content="https://nitr-campus-ride.vercel.app/">
+<meta property="og:image" content="https://nitr-campus-ride.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rider on a four-wheeled scooter beside the flag garden in the 3D campus">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d3f73">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%231d3f73'/><path d='M10 50V18h10v32M44 50V14h10v36M10 26h44' stroke='%23f3ead8' stroke-width='7' fill='none'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body class="loading">
+<canvas id="view" aria-label="3D view of the campus"></canvas>
+
+<form id="start" autocomplete="off">
+  <h1>NIT Rourkela</h1>
+  <p>The campus in 3D. Walk it, or take a ride.</p>
+  <label for="name">Your name</label>
+  <div class="row"><input id="name" name="name" maxlength="24" enterkeyhint="go" autocapitalize="words" spellcheck="false" placeholder="Type it and press Enter"><button id="go">Enter campus</button></div>
+  <div class="opts">
+    <div><span id="lb-look">Character</span><div class="pick" role="group" aria-labelledby="lb-look"><button type="button" data-look="-1" aria-label="Previous character">‹</button><b id="look">1</b><button type="button" data-look="1" aria-label="Next character">›</button></div></div>
+    <label>Time of day<select id="time"><option value="morning">Morning</option><option value="noon">Midday</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
+    <label>Graphics<select id="gfx"><option value="low">Light</option><option value="medium">Balanced</option><option value="high">Full</option></select></label>
+  </div>
+  <p class="note">Unofficial fan project. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+  <progress id="bar" max="1" value="0"></progress>
+</form>
+
+<div id="hud" hidden>
+  <div id="board"><strong id="where">NIT Rourkela</strong></div>
+  <canvas id="mini" width="220" height="150" role="button" tabindex="0" aria-label="Open the map"></canvas>
+  <div id="speed" hidden><b>0</b><span>km/h</span></div>
+  <div id="act" hidden></div>
+  <div id="keys"></div>
+  <div id="fps" hidden></div>
+  <div id="toast" role="status"></div>
+  <div id="say" hidden></div>
+  <div class="top"><button id="b-map">Map</button><button id="b-menu">Menu</button></div>
+  <div id="touch" hidden>
+    <div id="stick"><i></i></div>
+    <div class="pads"><button data-k="view">View</button><button data-k="talk">Talk</button><button data-k="horn">Horn</button><button data-k="ride">Ride</button><button data-k="brake">Brake</button><button data-k="run">Fast</button></div>
+  </div>
+</div>
+
+<div id="map" hidden><canvas id="big"></canvas><div class="places" id="places"></div><button id="map-close">Close map</button></div>
+
+<dialog id="menu">
+  <h2>Menu</h2>
+  <form id="rename" method="dialog"><label for="name2">Your name</label><div class="row"><input id="name2" maxlength="24" enterkeyhint="go" spellcheck="false" autocomplete="off"><button value="ok">Set</button></div></form>
+  <div class="opts"><label>Time of day<select id="time2"><option value="morning">Morning</option><option value="noon">Midday</option><option value="evening">Evening</option><option value="night">Night</option></select></label><label>Graphics<select id="gfx2"><option value="low">Light</option><option value="medium">Balanced</option><option value="high">Full</option></select></label></div>
+  <label class="check"><input type="checkbox" id="snd" checked> Sound</label><label class="check"><input type="checkbox" id="showfps"> Show frame rate</label>
+  <p class="keys">W A S D or arrows to move. Drag or click to look around. Shift to go faster. Space to brake. F to get on or off. E to talk. H for the horn. V to change view. M for the map. T for the time of day.</p>
+  <p class="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. More buildings from Overture Maps (Google and Microsoft open data). Tree heights from Meta and WRI. Ground height from Copernicus DEM. Contains modified Copernicus Sentinel data 2026. People from Microsoft Rocketbox. Textures from Poly Haven and ambientCG. This is an unofficial fan project, not made by the institute.</p>
+  <button id="menu-close">Back to campus</button>
+</dialog>
+
+<div id="turn"><div class="phone"></div><p>Turn your phone sideways to play</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
