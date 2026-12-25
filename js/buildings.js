@@ -14,7 +14,7 @@ export async function buildBuildings(scene, w, q, tick) {
     flat(b, [P(-a, y0, -d), P(a, y0, -d), P(a, y1, -d), P(-a, y1, -d)], N(0, -1), col, st); flat(b, [P(a, y0, d), P(-a, y0, d), P(-a, y1, d), P(a, y1, d)], N(0, 1), col, st);
     flat(b, [P(a, y0, -d), P(a, y0, d), P(a, y1, d), P(a, y1, -d)], N(1, 0), col, st); flat(b, [P(-a, y0, d), P(-a, y0, -d), P(-a, y1, -d), P(-a, y1, d)], N(-1, 0), col, st);
     flat(b, [P(-a, y1, -d), P(a, y1, -d), P(a, y1, d), P(-a, y1, d)], [0, 1, 0], col, st); if (y0 > G(cx, cz) + .5) flat(b, [P(-a, y0, d), P(a, y0, d), P(a, y0, -d), P(-a, y0, -d)], [0, -1, 0], col, st);
-    if (solid) { const q4 = [P(-a, 0, -d), P(a, 0, -d), P(a, 0, d), P(-a, 0, d)]; for (let i = 0; i < 4; i++) segs.push([q4[i][0], q4[i][2], q4[(i + 1) % 4][0], q4[(i + 1) % 4][2]]); }
+    if (solid) { const q4 = [P(-a, 0, -d), P(a, 0, -d), P(a, 0, d), P(-a, 0, d)]; const low = h < 1.7 || Math.max(wd, dp) < 1.2 ? 1 : 0; for (let i = 0; i < 4; i++) segs.push([q4[i][0], q4[i][2], q4[(i + 1) % 4][0], q4[(i + 1) % 4][2], low]); }
   };
   const lab = [], entrances = [], named = new Map();
   for (const B of w.data.buildings) {
@@ -66,6 +66,7 @@ export async function buildBuildings(scene, w, q, tick) {
     fhead: `varying vec4 vF;flat varying vec4 vS;flat varying vec3 vC,vA,vT;varying vec3 vW;uniform sampler2D tW;uniform float uNight;${SKY_GLSL}${PATCH_GLSL}float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       float bx(float x,float a,float b,float w){return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}float gGlass=0.;vec3 gEm=vec3(0.);`,
     frag: [['#include <map_fragment>', `{
+      if(!gl_FrontFacing&&vS.x<6.5&&vF.y<vF.w)discard; // from inside, a wall never hides the player
       float st=vS.x,u=vF.x,v=vF.y,L=vF.z,H=vF.w,fh=vS.y,sd=vS.z;float wu=max(fwidth(u),.004),wv=max(fwidth(v),.004),far=smoothstep(.5,1.6,max(wu,wv));
       vec3 c=vC;float pl=texture2D(tW,vec2(u,v)*.21).g;float big=texture2D(tW,vec2(u,v)*.031+sd).g;
       if(st>7.5){c*=.72+.5*pn(vW.xz*.35)+.25*(pl-.5);c=mix(c,vec3(.10,.10,.08),smoothstep(.55,.85,pn(vW.xz*.12+sd*40.))*.5);}
